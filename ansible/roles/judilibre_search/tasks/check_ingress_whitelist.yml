@@ -43,8 +43,14 @@
     that:
       - judilibre_search_ingress_debug_headers_user_agent is match('^[A-Za-z0-9._/-]*$')
       - judilibre_search_ingress_debug_headers_masked | reject('match', '^[A-Za-z0-9_-]+$') | list | length == 0
+      - judilibre_search_ingress_debug_headers_partial | reject('match', '^[A-Za-z0-9_-]+$') | list | length == 0
+      - judilibre_search_ingress_debug_headers_partial_chars | string is match('^[0-9]+$')
+      - judilibre_search_ingress_debug_headers_partial_chars | int <= 20
     fail_msg: >-
-      judilibre_search_ingress_debug_headers_user_agent ou
-      judilibre_search_ingress_debug_headers_masked contient des caractères
-      non autorisés (lettres, chiffres, . _ / - seulement).
+      judilibre_search_ingress_debug_headers_user_agent,
+      judilibre_search_ingress_debug_headers_masked ou
+      judilibre_search_ingress_debug_headers_partial contient des caractères
+      non autorisés (lettres, chiffres, . _ / - seulement), ou
+      judilibre_search_ingress_debug_headers_partial_chars n'est pas un entier
+      de 0 à 20.
   when: judilibre_search_ingress_debug_headers_user_agent | length > 0

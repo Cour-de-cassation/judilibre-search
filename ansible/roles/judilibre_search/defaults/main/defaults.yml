@@ -89,9 +89,17 @@ judilibre_search_ingress_acme_relay_name: "{{ judilibre_search_app_id }}-acme-re
 judilibre_search_ingress_debug_headers_user_agent: ""
 # En-têtes écrits "***" au lieu de leur valeur (noms insensibles à la casse).
 judilibre_search_ingress_debug_headers_masked:
-  - authorization
   - proxy-authorization
   - cookie
+# En-têtes écrits en partie : le schéma (Bearer, Basic…) s'il y en a un, les
+# N premiers caractères du jeton, sa longueur et les 8 premiers caractères de
+# son md5 (pour savoir si deux appels portent le même jeton sans l'afficher).
+# Ex. : "Bearer eyJhbGciOiJS...(len=812, md5=3f9a1c2e)". Un en-tête présent
+# dans les deux listes est masqué.
+judilibre_search_ingress_debug_headers_partial:
+  - authorization
+# Nombre de caractères du jeton affichés (0 à 20).
+judilibre_search_ingress_debug_headers_partial_chars: 12
 
 # Accès à Elasticsearch (utilisateur, rôle, URL de connexion), géré par le rôle
 # là où il en est la source de vérité (plateforme publique). En privé, l'URL
