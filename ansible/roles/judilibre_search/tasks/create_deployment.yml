@@ -56,6 +56,8 @@
                 topologyKey: kubernetes.io/hostname
                 whenUnsatisfiable: DoNotSchedule
                 nodeTaintsPolicy: Honor
+                matchLabelKeys:
+                  - pod-template-hash
                 labelSelector:
                   matchLabels:
                     app: "{{ judilibre_search_app_id }}"
