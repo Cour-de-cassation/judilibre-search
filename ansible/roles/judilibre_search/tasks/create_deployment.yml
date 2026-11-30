@@ -51,6 +51,14 @@
             # qui changent avec leur contenu. Vides là où le rôle ne les gère pas.
             annotations: "{{ judilibre_search_pod_annotations }}"
           spec:
+            topologySpreadConstraints:
+              - maxSkew: 1
+                topologyKey: kubernetes.io/hostname
+                whenUnsatisfiable: DoNotSchedule
+                nodeTaintsPolicy: Honor
+                labelSelector:
+                  matchLabels:
+                    app: "{{ judilibre_search_app_id }}"
             securityContext:
               runAsNonRoot: true
               runAsUser: "{{ judilibre_search_run_as_user }}"
