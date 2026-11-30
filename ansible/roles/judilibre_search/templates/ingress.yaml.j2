@@ -19,9 +19,18 @@ metadata:
       access_by_lua_block {
         if ngx.var.http_user_agent == "{{ judilibre_search_ingress_debug_headers_user_agent }}" then
           local masked = { {% for h in judilibre_search_ingress_debug_headers_masked %}["{{ h | lower }}"] = true, {% endfor %}}
+          local partial = { {% for h in judilibre_search_ingress_debug_headers_partial %}["{{ h | lower }}"] = true, {% endfor %}}
+          local function shorten(v)
+            if type(v) == "table" then v = table.concat(v, ", ") end
+            local scheme, tok = v:match("^(%S+)%s+(.+)$")
+            if not scheme then scheme, tok = "", v else scheme = scheme .. " " end
+            return scheme .. tok:sub(1, {{ judilibre_search_ingress_debug_headers_partial_chars | int }}) .. "...(len=" .. #tok .. ", md5=" .. ngx.md5(tok):sub(1, 8) .. ")"
+          end
           local out = {}
           for k, v in pairs(ngx.req.get_headers(100)) do
-            out[k] = masked[k] and "***" or v
+            if masked[k] then out[k] = "***"
+            elseif partial[k] then out[k] = shorten(v)
+            else out[k] = v end
           end
           ngx.log(ngx.NOTICE, "piste_headers ", require("cjson.safe").encode({ uri = ngx.var.request_uri, headers = out }))
         end
