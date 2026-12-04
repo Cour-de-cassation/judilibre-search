@@ -10,36 +10,36 @@ class Elastic {
     }
   }
 
-  buildQuery(query, target, relaxed) {
-    return require('./query').apply(this, [query, target, relaxed]);
+  buildQuery(query, target, relaxed, preference) {
+    return require('./query').apply(this, [query, target, relaxed, preference]);
   }
 
   async published(query) {
     return await require('./published').apply(this, [query]);
   }
 
-  async search(query) {
-    return await require('./search').apply(this, [query]);
+  async search(query, preference) {
+    return await require('./search').apply(this, [query, preference]);
   }
 
   async decision(query) {
     return await require('./decision').apply(this, [query]);
   }
 
-  async export(query) {
-    return await require('./export').apply(this, [query]);
+  async export(query, preference) {
+    return await require('./export').apply(this, [query, preference]);
   }
 
-  async exportTransaction(query) {
-    return await require('./exportTransaction').apply(this, [query]);
+  async exportTransaction(query, preference) {
+    return await require('./exportTransaction').apply(this, [query, preference]);
   }
 
   async stats(query) {
     return await require('./stats').apply(this, [query]);
   }
 
-  async scan(query) {
-    return await require('./scan/fetch')(this, query);
+  async scan(query, preference) {
+    return await require('./scan/fetch')(this, query, preference);
   }
 }
 

@@ -1,4 +1,4 @@
-const { formatUrlParamsIntoSearchAfter } = require("./format");
+const { formatUrlParamsIntoSearchAfter } = require('./format');
 
 function buildSort({ date_type, order }) {
   switch (date_type) {
@@ -65,7 +65,11 @@ function filterByJurisdiction({ jurisdiction }) {
 
 function filterBySource({ source }) {
   const isSource = source && Array.isArray(source) && source.length > 0;
-  return { terms: { source: isSource ? source : ['dila', 'jurinet', 'jurica', 'juricav2', 'juritj', 'juritcom', 'portalis-cph'] } };
+  return {
+    terms: {
+      source: isSource ? source : ['dila', 'jurinet', 'jurica', 'juricav2', 'juritj', 'juritcom', 'portalis-cph'],
+    },
+  };
 }
 
 function filterByDate({ date_start, date_end, date_type }) {
@@ -73,17 +77,16 @@ function filterByDate({ date_start, date_end, date_type }) {
   const isDateEnd = !!date_end;
   const isDateTime =
     // Warn: I don't understand why it's true
-    (isDateEnd && !/^\d\d\d\d-\d\d-\d\d$/.test(date_end)) ||
-    (isDateStart && !/^\d\d\d\d-\d\d-\d\d$/.test(date_start));
+    (isDateEnd && !/^\d\d\d\d-\d\d-\d\d$/.test(date_end)) || (isDateStart && !/^\d\d\d\d-\d\d-\d\d$/.test(date_start));
 
   const dateField =
     date_type === 'creation' && isDateTime
       ? 'decision_datetime'
       : date_type === 'creation' && !isDateTime
-      ? 'decision_date'
-      : date_type !== 'creation' && isDateTime
-      ? 'update_datetime'
-      : /*(date_type !== "creation" && !isDateTime) ? */ 'update_date';
+        ? 'decision_date'
+        : date_type !== 'creation' && isDateTime
+          ? 'update_datetime'
+          : /*(date_type !== "creation" && !isDateTime) ? */ 'update_date';
 
   if (isDateStart && isDateEnd)
     return {
@@ -153,10 +156,10 @@ function buildFilter(query, filterFn, ...filterFns) {
   return [filter, ...buildFilter(query, ...filterFns)];
 }
 
-function buildQuery(query) {
+function buildQuery(query, preference) {
   return {
     index: process.env.ELASTIC_INDEX,
-    preference: 'preventbouncingresults',
+    preference: preference,
     explain: false,
     size: query.batch_size || 10,
     _source: true,
@@ -192,4 +195,11 @@ function buildQuery(query) {
   };
 }
 
-module.exports = { buildQuery, filterByDate, filterByJurisdiction, filterByLocation, filterByParticularInterest, buildFilter }
+module.exports = {
+  buildQuery,
+  filterByDate,
+  filterByJurisdiction,
+  filterByLocation,
+  filterByParticularInterest,
+  buildFilter,
+};

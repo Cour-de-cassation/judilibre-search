@@ -1,7 +1,7 @@
 require('../env');
 const taxons = require('../../taxons');
 
-function buildQuery(query, target, relaxed) {
+function buildQuery(query, target, relaxed, preference) {
   const queryField = {
     text: 'text',
     introduction: 'zoneIntroduction',
@@ -71,7 +71,6 @@ function buildQuery(query, target, relaxed) {
     // Base query for regular search:
     searchQuery = {
       index: process.env.ELASTIC_INDEX,
-      preference: 'preventbouncingresults',
       explain: false,
       from: page * page_size,
       size: page_size,
@@ -183,6 +182,10 @@ function buildQuery(query, target, relaxed) {
         },
       },
     };
+
+    if (preference) {
+      searchQuery.preference = preference;
+    }
 
     // Sort and order:
     if (target === 'export') {
@@ -469,8 +472,8 @@ function buildQuery(query, target, relaxed) {
               ? 'decision_datetime'
               : 'decision_date'
             : datetime
-            ? 'update_datetime'
-            : 'update_date';
+              ? 'update_datetime'
+              : 'update_date';
       }
       let range = {
         range: {},
@@ -589,7 +592,6 @@ function buildQuery(query, target, relaxed) {
     // Base query for single decision highlighting:
     searchQuery = {
       index: process.env.ELASTIC_INDEX,
-      preference: 'preventbouncingresults',
       explain: false,
       from: 0,
       size: 1,
