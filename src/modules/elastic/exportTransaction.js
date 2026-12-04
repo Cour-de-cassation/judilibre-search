@@ -1,6 +1,9 @@
 require('../env');
 
-async function exportTransaction({ date, page_size: pageSize = 500, from_id: fromId, point_in_time: pointInTime }) {
+async function exportTransaction(
+  { date, page_size: pageSize = 500, from_id: fromId, point_in_time: pointInTime },
+  preference,
+) {
   if (process.env.WITHOUT_ELASTIC) return;
 
   const query = {
@@ -13,10 +16,14 @@ async function exportTransaction({ date, page_size: pageSize = 500, from_id: fro
     },
   };
 
+  if (preference) {
+    query.preference = preference;
+  }
+
   const results = await this.client.search(query);
-  const resultCount = await this.client.count({ 
+  const resultCount = await this.client.count({
     index: process.env.TRANSACTION_INDEX,
-    body: { query: query.body.query }
+    body: { query: query.body.query },
   });
 
   const hits = results?.body?.hits?.hits ?? [];
@@ -26,9 +33,7 @@ async function exportTransaction({ date, page_size: pageSize = 500, from_id: fro
 
   return {
     transactions: hits.map((hit) => hit._source),
-    next_page: step
-      ? new URLSearchParams({ date, page_size: pageSize, from_id: step.join('&') }).toString()
-      : null,
+    next_page: step ? new URLSearchParams({ date, page_size: pageSize, from_id: step.join('&') }).toString() : null,
     page_size: hits.length,
     total,
     query_date: new Date(),

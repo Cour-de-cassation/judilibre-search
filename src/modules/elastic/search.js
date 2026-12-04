@@ -1,12 +1,12 @@
 require('../env');
 const taxons = require('../../taxons');
 
-async function search(query) {
+async function search(query, preference) {
   if (process.env.WITHOUT_ELASTIC) {
     return searchWithoutElastic.apply(this, [query]);
   }
 
-  let searchQuery = this.buildQuery(query, 'search');
+  let searchQuery = this.buildQuery(query, 'search', false, preference);
 
   let string = query.query ? query.query.trim() : '';
 
@@ -38,7 +38,7 @@ async function search(query) {
 
     if (rawResponse && rawResponse.body) {
       if (!rawResponse.body.hits || !rawResponse.body.hits.total || !rawResponse.body.hits.total.value) {
-        searchQuery = this.buildQuery(query, 'search', true);
+        searchQuery = this.buildQuery(query, 'search', true, preference);
         response.relaxed = true;
         rawResponse = await this.client.search(searchQuery.query);
         resultCount = await this.client.count({
@@ -53,18 +53,18 @@ async function search(query) {
           if (searchQuery.page > 0) {
             let previous_page_params = new URLSearchParams();
             Object.entries(query).forEach(([key, value]) => {
-              if (Array.isArray(value)) value.forEach(_ => previous_page_params.append(key, _))
-              else previous_page_params.append(key, value)
-            })
+              if (Array.isArray(value)) value.forEach((_) => previous_page_params.append(key, _));
+              else previous_page_params.append(key, value);
+            });
             previous_page_params.set('page', searchQuery.page - 1);
             response.previous_page = previous_page_params.toString();
           }
           if ((searchQuery.page + 1) * searchQuery.page_size < response.total) {
             let next_page_params = new URLSearchParams();
             Object.entries(query).forEach(([key, value]) => {
-              if (Array.isArray(value)) value.forEach(_ => next_page_params.append(key, _))
-              else next_page_params.append(key, value)
-            })
+              if (Array.isArray(value)) value.forEach((_) => next_page_params.append(key, _));
+              else next_page_params.append(key, value);
+            });
             next_page_params.set('page', searchQuery.page + 1);
             response.next_page = next_page_params.toString();
           }

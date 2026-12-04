@@ -2,6 +2,7 @@ const express = require('express');
 const api = express.Router();
 const { checkSchema, validationResult } = require('express-validator');
 const Elastic = require('../modules/elastic');
+const { getPreference } = require('../modules/elastic/preference');
 const route = 'transactionalhistory';
 
 api.get(
@@ -31,7 +32,7 @@ api.get(
       isString: true,
       errorMessage: `Value of the from_id parameter must be a specific id.`,
       optional: true,
-    }
+    },
   }),
   async (req, res) => {
     const errors = validationResult(req);
@@ -40,7 +41,7 @@ api.get(
     }
 
     try {
-      const result = await Elastic.exportTransaction(req.query);
+      const result = await Elastic.exportTransaction(req.query, getPreference(req));
       return res.status(200).json(result);
     } catch (e) {
       return res.status(500).json({
