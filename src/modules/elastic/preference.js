@@ -1,6 +1,6 @@
 const { createHash } = require('node:crypto');
 
-export function hashPreference(preference) {
+function hashPreference(preference) {
   const hash = createHash('sha256');
   hash.update(preference);
   return hash.digest('hex');
