@@ -1,12 +1,12 @@
 require('../env');
 const taxons = require('../../taxons');
 
-async function batchexport(query) {
+async function batchexport(query, preference) {
   if (process.env.WITHOUT_ELASTIC) {
     return exportWithoutElastic.apply(this, [query]);
   }
 
-  let searchQuery = this.buildQuery(query, 'export');
+  let searchQuery = this.buildQuery(query, 'export', false, preference);
 
   let response = {
     batch: searchQuery.page,

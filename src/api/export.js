@@ -3,6 +3,7 @@ const express = require('express');
 const api = express.Router();
 const { checkSchema, validationResult } = require('express-validator');
 const Elastic = require('../modules/elastic');
+const { getPreference } = require('../modules/elastic/preference');
 const taxons = require('../taxons');
 const route = 'export';
 const iso8601 =
@@ -262,7 +263,7 @@ api.get(
       }
     }
     try {
-      const result = await getExport(req.query);
+      const result = await getExport(req.query, getPreference(req));
       if (result.errors) {
         return res.status(400).json({
           route: `${req.method} ${req.path}`,
@@ -279,8 +280,8 @@ api.get(
   },
 );
 
-async function getExport(query) {
-  return await Elastic.export(query);
+async function getExport(query, preference) {
+  return await Elastic.export(query, preference);
 }
 
 module.exports = api;
