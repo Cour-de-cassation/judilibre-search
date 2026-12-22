@@ -112,6 +112,11 @@ judilibre_search_manage_es_access: false
 # de repli.
 judilibre_search_es_cluster_name: judilibre
 judilibre_search_es_host: "{{ judilibre_search_es_cluster_name }}-es-http"
+# Une adresse par nœud : le client répartit lui-même ses requêtes entre elles.
+judilibre_search_es_hosts:
+  - "{{ judilibre_search_es_cluster_name }}-es-default-0.{{ judilibre_search_es_cluster_name }}-es-default"
+  - "{{ judilibre_search_es_cluster_name }}-es-default-1.{{ judilibre_search_es_cluster_name }}-es-default"
+  - "{{ judilibre_search_es_cluster_name }}-es-default-2.{{ judilibre_search_es_cluster_name }}-es-default"
 judilibre_search_es_username: judilibre_search
 judilibre_search_es_role_name: judilibre_search
 judilibre_search_es_user_secret: "{{ judilibre_search_app_id }}-es-user"
@@ -156,12 +161,12 @@ judilibre_search_env_from: >-
 # Les empreintes ne valent que si le rôle gère lui-même le ConfigMap et le
 # Secret ; ailleurs, elles porteraient sur des variables inexistantes.
 # Celle de l'accès Elasticsearch redémarre l'application quand le mot de passe
-# change : sans elle, le pod garderait l'ancienne URL.
+# ou les adresses changent : sans elle, le pod garderait l'ancienne URL.
 judilibre_search_pod_annotations: >-
   {{ ({'checksum/config': judilibre_search_config | to_json(sort_keys=true) | hash('sha1'),
        'checksum/secret': judilibre_search_secrets | to_json(sort_keys=true) | hash('sha1')}
       if judilibre_search_manage_config else {})
-     | combine({'checksum/es-access': [judilibre_search_es_username, judilibre_search_es_password]
+     | combine({'checksum/es-access': [judilibre_search_es_username, judilibre_search_es_password, judilibre_search_es_hosts]
                                       | to_json | hash('sha1')}
                if judilibre_search_manage_es_access else {}) }}
 

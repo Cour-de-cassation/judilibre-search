@@ -203,5 +203,12 @@
           app: "{{ judilibre_search_app_id }}"
       type: Opaque
       stringData:
+        # Adresse unique, gardée pour qu'un retour arrière du Deployment retrouve
+        # une valeur que les versions précédentes savent lire.
         elastic-node: "https://{{ judilibre_search_es_username }}:{{ judilibre_search_es_password }}@{{ judilibre_search_es_host }}:9200"
+        elastic-nodes: >-
+          {{ ['https://' ~ judilibre_search_es_username ~ ':' ~ judilibre_search_es_password ~ '@']
+             | product(judilibre_search_es_hosts, [':9200'])
+             | map('join')
+             | join(',') }}
   no_log: true
