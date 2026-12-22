@@ -90,7 +90,7 @@ judilibre_search_extra_env:
     valueFrom:
       secretKeyRef:
         name: "{{ judilibre_search_es_auth_secret }}"
-        key: elastic-node
+        key: elastic-nodes
   - name: ELASTIC_INDEX
     value: "{{ judilibre_search_elastic_index }}"
   - name: TRANSACTION_INDEX
