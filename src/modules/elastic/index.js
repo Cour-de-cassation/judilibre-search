@@ -6,7 +6,9 @@ class Elastic {
       this.data = null;
     } else {
       const { Client } = require('@elastic/elasticsearch');
-      this.client = new Client({ node: `${process.env.ELASTIC_NODE}`, ssl: { rejectUnauthorized: false } });
+      this.client = new Client({ nodes: `${process.env.ELASTIC_NODE}`.split(','), ssl: { rejectUnauthorized: false } });
+      // Retry a failed node after 60s at most (up to 32 min by default):
+      this.client.connectionPool.resurrectTimeoutCutoff = 0;
     }
   }
 
