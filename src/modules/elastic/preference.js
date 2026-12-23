@@ -59,3 +59,13 @@ module.exports.getPreference = function (req) {
   } catch (_ignore) {}
   return 'preventbouncingresults'; // Legacy
 };
+
+module.exports.getHost = function (req) {
+  try {
+    const originalUrl = new URL(`https://${req.get('host')}${req.originalUrl}`);
+    const pathname = originalUrl.pathname.split('/');
+    pathname.pop();
+    return `${originalUrl.hostname}${pathname.join('/')}`;
+  } catch (_ignore) {}
+  return process.env.APP_HOST_ALTER; // Legacy
+};

@@ -20,16 +20,16 @@ class Elastic {
     return await require('./published').apply(this, [query]);
   }
 
-  async search(query, preference) {
-    return await require('./search').apply(this, [query, preference]);
+  async search(query, preference, host) {
+    return await require('./search').apply(this, [query, preference, host]);
   }
 
-  async decision(query) {
-    return await require('./decision').apply(this, [query]);
+  async decision(query, host) {
+    return await require('./decision').apply(this, [query, host]);
   }
 
-  async export(query, preference) {
-    return await require('./export').apply(this, [query, preference]);
+  async export(query, preference, host) {
+    return await require('./export').apply(this, [query, preference, host]);
   }
 
   async exportTransaction(query, preference) {
@@ -40,8 +40,8 @@ class Elastic {
     return await require('./stats').apply(this, [query]);
   }
 
-  async scan(query, preference) {
-    return await require('./scan/fetch')(this, query, preference);
+  async scan(query, preference, host) {
+    return await require('./scan/fetch')(this, query, preference, host);
   }
 }
 

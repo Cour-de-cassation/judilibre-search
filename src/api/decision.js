@@ -4,6 +4,7 @@ const api = express.Router();
 const fetch = (...args) => import('node-fetch').then(({ default: fetch }) => fetch(...args));
 const { checkSchema, validationResult } = require('express-validator');
 const Elastic = require('../modules/elastic');
+const { getHost } = require('../modules/elastic/preference');
 const taxons = require('../taxons');
 const route = 'decision';
 
@@ -61,9 +62,6 @@ api.get(
     },
   }),
   async (req, res) => {
-    if (process.env.APP_HOST_ALTER === undefined) {
-      process.env.APP_HOST_ALTER = req.hostname;
-    }
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ route: `${req.method} ${req.path}`, errors: errors.array() });
@@ -82,7 +80,7 @@ api.get(
       });
     }
     try {
-      const result = await getDecision(req.query);
+      const result = await getDecision(req.query, getHost(req));
       if (result === null) {
         return res.status(404).json({
           route: `${req.method} ${req.path}`,
@@ -210,8 +208,8 @@ function getFile(decision, fileId) {
   return file;
 }
 
-async function getDecision(query) {
-  return await Elastic.decision(query);
+async function getDecision(query, host) {
+  return await Elastic.decision(query, host);
 }
 
 module.exports = api;

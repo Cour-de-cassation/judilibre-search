@@ -40,7 +40,7 @@ async function getSearchBefore(responses, searchQuery, client) {
   return firstElementFromPrevious.sort;
 }
 
-async function batchScan({ client }, query, preference) {
+async function batchScan({ client }, query, preference, host) {
   const searchQuery = buildQuery(query, preference);
 
   const resultCount = await client.count({
@@ -61,7 +61,7 @@ async function batchScan({ client }, query, preference) {
     previous_batch: formatSearchAfterIntoUrlParams(query, searchBefore),
     next_batch: formatSearchAfterIntoUrlParams(query, searchAfter),
     took: rawResponse?.body?.took ?? 0,
-    results: responses.map((_) => formatElasticToResponse(_, query)),
+    results: responses.map((_) => formatElasticToResponse(_, query, host)),
     searchQuery,
     date: new Date(),
   };

@@ -1,7 +1,7 @@
 require('../env');
 const taxons = require('../../taxons');
 
-async function decision(query) {
+async function decision(query, host) {
   if (process.env.WITHOUT_ELASTIC) {
     return decisionWithoutElastic.apply(this, [query]);
   }
@@ -204,6 +204,7 @@ async function decision(query) {
               rawResult._id,
               rawResult._source.files,
               query.resolve_references,
+              host,
             )
           : [],
       zones: highlightedZoning ? highlightedZoning : rawResult._source.zones,

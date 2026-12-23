@@ -37,7 +37,7 @@ function formatType(resolveReference, { type, jurisdiction: sourceName }) {
         : type
 }
 
-function formatElasticToResponse(rawResult, query) {
+function formatElasticToResponse(rawResult, query, host) {
     const result = rawResult._source
     const sourceName = result.jurisdiction
 
@@ -87,6 +87,7 @@ function formatElasticToResponse(rawResult, query) {
                 rawResult._id,
                 result.files,
                 query.resolve_references,
+                host,
             )
             : [],
         titlesAndSummaries: result.titlesAndSummaries ? result.titlesAndSummaries : [],

@@ -57,7 +57,7 @@ function isPreparatoireDoc(type) {
   return key && key.indexOf('prep') !== -1;
 }
 
-function buildFilesList(decisionId, files, resolve_references) {
+function buildFilesList(decisionId, files, resolve_references, host) {
   const filesList = [];
   const path = require('path');
 
@@ -79,7 +79,11 @@ function buildFilesList(decisionId, files, resolve_references) {
       if (files[i].size && files[i].location) {
         file.name = files[i].name;
         file.size = files[i].size;
-        file.url = `https://${process.env.APP_HOST_ALTER}/decision?id=${decisionId}&fileId=${files[i].id}`;
+        if (host) {
+          file.url = `https://${host}/decision?id=${decisionId}&fileId=${files[i].id}`;
+        } else {
+          file.url = `/decision?id=${decisionId}&fileId=${files[i].id}`;
+        }
         file.rawUrl = files[i].location;
       } else {
         file.name = path.parse(files[i].name).name;

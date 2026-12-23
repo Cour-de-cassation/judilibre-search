@@ -1,9 +1,9 @@
 require('../env');
 const taxons = require('../../taxons');
 
-async function search(query, preference) {
+async function search(query, preference, host) {
   if (process.env.WITHOUT_ELASTIC) {
-    return searchWithoutElastic.apply(this, [query]);
+    return searchWithoutElastic.apply(this, [query, host]);
   }
 
   let searchQuery = this.buildQuery(query, 'search', false, preference);
@@ -132,6 +132,7 @@ async function search(query, preference) {
                       rawResult._id,
                       rawResult._source.files,
                       query.resolve_references,
+                      host,
                     )
                   : [],
               titlesAndSummaries: rawResult._source.titlesAndSummaries ? rawResult._source.titlesAndSummaries : [],
@@ -207,7 +208,7 @@ function formatPourvoiNumber(str) {
   return str;
 }
 
-function searchWithoutElastic(query) {
+function searchWithoutElastic(query, host) {
   const fs = require('fs');
   const path = require('path');
 
@@ -335,6 +336,7 @@ function searchWithoutElastic(query) {
           response.results[i].id,
           response.results[i].files,
           query.resolve_references,
+          host,
         );
       } catch (_ignore) {
         response.results[i].files = [];

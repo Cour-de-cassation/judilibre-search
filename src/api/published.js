@@ -21,9 +21,6 @@ api.post(
   }),
   async (req, res) => {
     const t0 = new Date();
-    if (process.env.APP_HOST_ALTER === undefined) {
-      process.env.APP_HOST_ALTER = req.hostname;
-    }
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ route: `${req.method} ${req.path}`, errors: errors.array() });

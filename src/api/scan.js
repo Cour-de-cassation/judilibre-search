@@ -3,7 +3,7 @@ const express = require('express');
 const api = express.Router();
 const { checkSchema, validationResult } = require('express-validator');
 const Elastic = require('../modules/elastic');
-const { getPreference } = require('../modules/elastic/preference');
+const { getPreference, getHost } = require('../modules/elastic/preference');
 const taxons = require('../taxons');
 const route = 'scan';
 const iso8601 =
@@ -223,9 +223,6 @@ api.get(
     },
   }),
   async (req, res) => {
-    if (process.env.APP_HOST_ALTER === undefined) {
-      process.env.APP_HOST_ALTER = req.hostname;
-    }
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ route: `${req.method} ${req.path}`, errors: errors.array() });
@@ -255,7 +252,7 @@ api.get(
       });
     }
     try {
-      const result = await getScan(req.query, getPreference(req));
+      const result = await getScan(req.query, getPreference(req), getHost(req));
       if (result.errors) {
         return res.status(400).json({
           route: `${req.method} ${req.path}`,
@@ -272,8 +269,8 @@ api.get(
   },
 );
 
-async function getScan(query, preference) {
-  return await Elastic.scan(query, preference);
+async function getScan(query, preference, host) {
+  return await Elastic.scan(query, preference, host);
 }
 
 module.exports = api;
