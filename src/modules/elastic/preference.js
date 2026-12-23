@@ -62,10 +62,13 @@ module.exports.getPreference = function (req) {
 
 module.exports.getHost = function (req) {
   try {
-    const originalUrl = new URL(`https://${req.get('host')}${req.originalUrl}`);
+    const originalUrl = new URL(`https://${req.hostname}${req.originalUrl}`);
+    if (originalUrl.hostname.includes('localhost')) {
+      return '';
+    }
     const pathname = originalUrl.pathname.split('/');
     pathname.pop();
     return `${originalUrl.hostname}${pathname.join('/')}`;
   } catch (_ignore) {}
-  return process.env.APP_HOST_ALTER; // Legacy
+  return '';
 };
