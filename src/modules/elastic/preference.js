@@ -1,6 +1,8 @@
 const { createHash } = require('node:crypto');
 
-const relevantQueryParameters = [
+const PisteDefaultPath = '/cassation/judilibre/v1.0';
+
+const RelevantQueryParameters = [
   'id',
   'fileId',
   'showContested',
@@ -43,7 +45,7 @@ function computeRequestFootprint(req) {
     Object.fromEntries(
       Object.keys(req.query)
         .filter((key) => {
-          return relevantQueryParameters.includes(key);
+          return RelevantQueryParameters.includes(key);
         })
         .sort()
         .map((key) => {
@@ -62,13 +64,24 @@ module.exports.getPreference = function (req) {
 
 module.exports.getHost = function (req) {
   try {
-    const originalUrl = new URL(`https://${req.hostname}${req.originalUrl}`);
-    if (originalUrl.hostname.includes('localhost')) {
-      return '';
+    const forwarded = req.get('forwarded');
+    if (forwarded && /piste/.test(forwarded)) {
+      const forwardedData = Object.fromEntries(
+        forwarded.split(';').map((value) => {
+          const keyValue = value.split('=');
+          return [keyValue[0].trim(), keyValue[1].trim()];
+        }),
+      );
+      return `${forwardedData['host']}${PisteDefaultPath}`;
+    } else {
+      const originalUrl = new URL(`https://${req.hostname}${req.originalUrl}`);
+      if (originalUrl.hostname.includes('localhost')) {
+        return '';
+      }
+      const pathname = originalUrl.pathname.split('/');
+      pathname.pop();
+      return `${originalUrl.hostname}${pathname.join('/')}`;
     }
-    const pathname = originalUrl.pathname.split('/');
-    pathname.pop();
-    return `${originalUrl.hostname}${pathname.join('/')}`;
   } catch (_ignore) {}
   return '';
 };
