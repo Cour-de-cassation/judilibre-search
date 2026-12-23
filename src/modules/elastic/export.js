@@ -1,7 +1,7 @@
 require('../env');
 const taxons = require('../../taxons');
 
-async function batchexport(query, preference) {
+async function batchexport(query, preference, host) {
   if (process.env.WITHOUT_ELASTIC) {
     return exportWithoutElastic.apply(this, [query]);
   }
@@ -115,6 +115,7 @@ async function batchexport(query, preference) {
                     rawResult._id,
                     rawResult._source.files,
                     query.resolve_references,
+                    host,
                   )
                 : [],
             zones: rawResult._source.zones,
