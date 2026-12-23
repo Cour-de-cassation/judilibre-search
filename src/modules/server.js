@@ -3,11 +3,18 @@ const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
-const { requestCountMiddleWare, requestDurationMiddleWare } = require("./metricsCollector")
+const { requestCountMiddleWare, requestDurationMiddleWare } = require('./metricsCollector');
 class Server {
   constructor() {
     this.app = express();
-    this.app.use(morgan('combined'));
+    morgan.token('req-headers', (req) => {
+      return JSON.stringify(req.headers);
+    });
+    this.app.use(
+      morgan(
+        ':remote-addr - :remote-user [:date[clf]] ":method :url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent" - All Req Headers: :req-headers',
+      ),
+    );
     this.app.use(cors());
     this.app.use(express.json({ limit: '50mb' }));
     this.app.use(express.urlencoded({ extended: true }));
